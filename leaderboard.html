@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GROOVE CASINO — LEADERBOARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-glow: rgba(201,168,76,.45);
+      --dark: #060612;
+    }
+
+    body {
+      background: var(--dark);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Subtle animated background gradient */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 30%, rgba(201,168,76,.06) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 70%, rgba(100,60,200,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    #lb-page {
+      position: relative; z-index: 1;
+      width: min(clamp(600px, 60vw, 1400px), 96vw);
+      padding: clamp(20px, 3vw, 60px) clamp(16px, 3vw, 50px);
+    }
+
+    #lb-title {
+      text-align: center;
+      font-size: clamp(28px, 5vw, 72px);
+      font-weight: 900; letter-spacing: clamp(6px, 1.5vw, 20px);
+      color: var(--gold);
+      text-shadow: 0 0 30px var(--gold-glow), 0 0 60px rgba(201,168,76,.2);
+      margin-bottom: 8px;
+    }
+
+    #lb-subtitle {
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(11px, 1.4vw, 18px);
+      letter-spacing: 4px;
+      color: #555;
+      margin-bottom: clamp(20px, 3vw, 50px);
+    }
+
+    /* Code entry */
+    #code-section {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      margin-bottom: 32px;
+    }
+    #code-prompt {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(12px, 1.5vw, 18px);
+      color: #666; letter-spacing: 3px;
+    }
+    #code-input-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    #session-code-input {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(201,168,76,.4);
+      color: #fff; outline: none;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(22px, 3vw, 40px);
+      letter-spacing: clamp(8px, 2vw, 20px);
+      text-transform: uppercase;
+      text-align: center;
+      padding: 12px 24px;
+      border-radius: 12px;
+      width: clamp(200px, 25vw, 400px);
+    }
+    #connect-btn {
+      background: linear-gradient(135deg, #c9a84c, #9a7030);
+      border: none; color: #000;
+      padding: 14px 28px; border-radius: 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 700; letter-spacing: 3px;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+    #connect-btn:hover { opacity: .85; transform: translateY(-2px); }
+
+    /* Session label */
+    #session-label {
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(11px, 1.3vw, 16px);
+      color: #555; letter-spacing: 5px;
+      margin-bottom: clamp(16px, 2.5vw, 36px);
+    }
+
+    /* Live indicator */
+    #live-dot {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(10px, 1.2vw, 14px);
+      color: #2ecc71; letter-spacing: 3px;
+      margin-bottom: clamp(14px, 2vw, 30px);
+      justify-content: center;
+      width: 100%;
+    }
+    #live-dot::before {
+      content: '';
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 10px #2ecc71;
+      animation: livePulse 1.2s ease-in-out infinite;
+    }
+    @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: .2; } }
+
+    /* Player rows */
+    #lb-list { width: 100%; display: flex; flex-direction: column; gap: clamp(10px, 1.5vw, 20px); }
+
+    .lb-card {
+      display: flex; align-items: center; gap: clamp(12px, 2vw, 28px);
+      padding: clamp(14px, 2vw, 28px) clamp(16px, 2.5vw, 36px);
+      border: 1px solid rgba(201,168,76,.15);
+      border-radius: clamp(14px, 1.5vw, 22px);
+      background: rgba(255,255,255,.03);
+      transition: background .3s, border-color .3s;
+      animation: slideIn .4s ease both;
+    }
+    .lb-card.top {
+      border-color: rgba(201,168,76,.55);
+      background: rgba(201,168,76,.08);
+      box-shadow: 0 0 30px rgba(201,168,76,.1);
+    }
+    .lb-card.changed { animation: flashUpdate .5s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+    @keyframes flashUpdate { 0%,100% { background: rgba(255,255,255,.03); } 50% { background: rgba(201,168,76,.18); } }
+
+    .lb-medal {
+      font-size: clamp(24px, 4vw, 56px);
+      flex-shrink: 0; width: clamp(40px, 5vw, 70px); text-align: center;
+    }
+    .lb-player-name {
+      flex: 1;
+      font-size: clamp(20px, 3vw, 46px);
+      font-weight: 700; letter-spacing: 3px;
+      color: #fff; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .lb-gains {
+      font-size: clamp(24px, 4.5vw, 64px);
+      font-weight: 900; letter-spacing: 2px;
+      flex-shrink: 0;
+      transition: color .3s;
+    }
+    .lb-gains.pos { color: #2ecc71; text-shadow: 0 0 20px rgba(46,204,113,.4); }
+    .lb-gains.neg { color: #e74c3c; text-shadow: 0 0 20px rgba(231,76,60,.3); }
+    .lb-gains.zero { color: #888; }
+
+    .lb-waiting {
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(14px, 2vw, 22px);
+      color: #444; letter-spacing: 3px;
+      padding: 40px 0;
+    }
+
+    /* Status message */
+    #status-msg {
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(12px, 1.5vw, 18px);
+      color: #e74c3c; letter-spacing: 2px;
+      margin-bottom: 16px;
+      min-height: 1.4em;
+    }
+  </style>
+</head>
+<body>
+
+<div id="lb-page">
+  <div id="lb-title">🏆 LEADERBOARD</div>
+  <div id="lb-subtitle">GROOVE CASINO · CASINO GAINS ONLY</div>
+
+  <div id="code-section">
+    <div id="code-prompt">ENTER SESSION CODE</div>
+    <div id="code-input-row">
+      <input id="session-code-input" type="text" maxlength="8"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="XXXXXX">
+      <button id="connect-btn" onclick="connectToSession()">CONNECT</button>
+    </div>
+  </div>
+
+  <div id="status-msg"></div>
+  <div id="session-label"></div>
+  <div id="live-dot" style="display:none">LIVE</div>
+  <div id="lb-list"><div class="lb-waiting">Connect to a session to see the leaderboard</div></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  let sock = null;
+  let connectedCode = null;
+
+  function initSocket() {
+    if (sock) sock.disconnect();
+    sock = io();
+
+    sock.on('connect', () => {
+      // Auto-connect if code in URL
+      const params = new URLSearchParams(location.search);
+      const urlCode = params.get('code');
+      if (urlCode) {
+        document.getElementById('session-code-input').value = urlCode;
+        connectToSession(urlCode);
+      }
+    });
+
+    sock.on('leaderboard', ({ players, code }) => {
+      connectedCode = code;
+      document.getElementById('session-label').textContent = `SESSION: ${code}`;
+      document.getElementById('live-dot').style.display = '';
+      document.getElementById('code-section').style.display = 'none';
+      document.getElementById('status-msg').textContent = '';
+      renderLB(players);
+    });
+
+    sock.on('leaderboard-update', ({ players, code }) => {
+      if (code === connectedCode) renderLB(players);
+    });
+
+    sock.on('err', ({ msg }) => {
+      document.getElementById('status-msg').textContent = `✖ ${msg}`;
+    });
+  }
+
+  function connectToSession(code) {
+    const inp = document.getElementById('session-code-input');
+    const c = (code || inp.value).trim().toUpperCase();
+    if (!c) return;
+    document.getElementById('status-msg').textContent = '';
+    sock.emit('watch-session', { code: c });
+  }
+
+  // Allow Enter key in the code input
+  document.getElementById('session-code-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') connectToSession();
+  });
+
+  let prevOrder = [];
+
+  function renderLB(players) {
+    const list = document.getElementById('lb-list');
+    if (!players.length) {
+      list.innerHTML = '<div class="lb-waiting">No players have joined yet…</div>';
+      prevOrder = [];
+      return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    list.innerHTML = '';
+    players.forEach((p, idx) => {
+      const gains  = p.casinoGains || 0;
+      const sign   = gains > 0 ? '+' : '';
+      const gClass = gains > 0 ? 'pos' : gains < 0 ? 'neg' : 'zero';
+      const medal  = medals[idx] || `#${idx + 1}`;
+      const changed = prevOrder[idx] !== p.name;
+
+      const card = document.createElement('div');
+      card.className = `lb-card ${idx === 0 ? 'top' : ''} ${changed ? 'changed' : ''}`;
+      card.innerHTML = `
+        <div class="lb-medal">${medal}</div>
+        <div class="lb-player-name">${p.name}</div>
+        <div class="lb-gains ${gClass}">${sign}${gains}</div>
+      `;
+      list.appendChild(card);
+    });
+
+    prevOrder = players.map(p => p.name);
+  }
+
+  initSocket();
+</script>
+</body>
+</html>

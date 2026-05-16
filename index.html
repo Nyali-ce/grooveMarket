@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GROOVE CASINO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════ TERMINAL SCREEN ═══════════════════════ -->
+<div id="terminal-screen">
+  <canvas id="matrix-canvas"></canvas>
+  <div id="terminal-container">
+    <pre id="ascii-logo"></pre>
+    <div id="terminal-output"></div>
+    <div id="terminal-input-row">
+      <span class="t-prompt">▶&nbsp;</span>
+      <input id="terminal-input" type="text" autocomplete="off" autocorrect="off"
+             autocapitalize="off" spellcheck="false" placeholder="type command…">
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ CASINO SCREEN ════════════════════════ -->
+<div id="casino-screen" class="hidden">
+  <canvas id="three-canvas"></canvas>
+
+  <div id="casino-ui">
+
+    <!-- Header bar -->
+    <div id="casino-header">
+      <div id="player-name-tag"></div>
+      <div id="balance-wrap">
+        <span class="bal-label">CHIPS</span>
+        <span id="balance-chips">0</span>
+      </div>
+      <button id="logout-btn" onclick="logoutPlayer()" class="hdr-btn logout-btn" style="display:none">LOGOUT</button>
+    </div>
+
+    <!-- ── Onboarding: select who you are ── -->
+    <div id="screen-onboard" class="c-screen hidden">
+      <div class="c-title">WHO ARE YOU?</div>
+      <div id="name-buttons"></div>
+
+      <div id="chips-entry" class="hidden">
+        <div class="c-title" style="font-size:clamp(16px,3vw,22px);margin-bottom:14px">HOW MANY CHIPS DO YOU HAVE?</div>
+        <div id="chips-presets">
+          <button class="bet-chip" onclick="setChipPreset(100)">100</button>
+          <button class="bet-chip" onclick="setChipPreset(200)">200</button>
+          <button class="bet-chip" onclick="setChipPreset(300)">300</button>
+          <button class="bet-chip" onclick="setChipPreset(500)">500</button>
+          <button class="bet-chip" onclick="setChipPreset(750)">750</button>
+          <button class="bet-chip" onclick="setChipPreset(1000)">1000</button>
+        </div>
+        <div id="chip-count-display">500</div>
+        <div class="chip-adj-row">
+          <button class="adj-btn" onclick="adjustChips(-50)">−50</button>
+          <button class="adj-btn" onclick="adjustChips(-10)">−10</button>
+          <button class="adj-btn" onclick="adjustChips(-5)">−5</button>
+          <button class="adj-btn" onclick="adjustChips(5)">+5</button>
+          <button class="adj-btn" onclick="adjustChips(10)">+10</button>
+          <button class="adj-btn" onclick="adjustChips(50)">+50</button>
+        </div>
+        <button class="play-btn" onclick="confirmJoin()">I'M READY →</button>
+      </div>
+    </div>
+
+    <!-- ── Game select ── -->
+    <div id="screen-select" class="c-screen hidden">
+      <div class="c-title">CHOOSE YOUR GAME</div>
+      <div id="game-cards">
+        <div class="game-card" onclick="selectGame('coinflip')">
+          <div class="g-icon">🪙</div>
+          <div class="g-name">COIN FLIP</div>
+          <div class="g-odds">55% WIN · 2× PAYOUT</div>
+        </div>
+        <div class="game-card" onclick="selectGame('slots')">
+          <div class="g-icon">🎰</div>
+          <div class="g-name">SLOTS</div>
+          <div class="g-odds">55% WIN · UP TO 25×</div>
+        </div>
+        <div class="game-card" onclick="selectGame('wheel')">
+          <div class="g-icon">🎡</div>
+          <div class="g-name">WHEEL</div>
+          <div class="g-odds">50% WIN · UP TO 5×</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Coin flip ── -->
+    <div id="screen-coinflip" class="c-screen hidden">
+      <button class="back-btn" onclick="backToSelect()">← BACK</button>
+      <div class="c-title">COIN FLIP</div>
+
+      <div id="coin-wrap">
+        <div id="coin">
+          <div class="coin-f heads"><span>H</span></div>
+          <div class="coin-f tails"><span>T</span></div>
+        </div>
+      </div>
+
+      <div class="choice-row">
+        <button class="choice-btn" id="btn-heads" onclick="pickSide('heads')">HEADS</button>
+        <button class="choice-btn" id="btn-tails" onclick="pickSide('tails')">TAILS</button>
+      </div>
+
+      <div class="bet-box">
+        <div class="bet-row" id="bet-row-coinflip">
+          <button class="bet-chip" onclick="quickBet('coinflip',25)">25</button>
+          <button class="bet-chip" onclick="quickBet('coinflip',50)">50</button>
+          <button class="bet-chip" onclick="quickBet('coinflip',100)">100</button>
+          <button class="bet-chip" onclick="quickBet('coinflip',200)">200</button>
+          <button class="bet-chip allin" onclick="allIn('coinflip')">ALL IN</button>
+        </div>
+        <div class="bet-adj-row">
+          <button class="adj-btn" onclick="adjustBet('coinflip',-25)">−25</button>
+          <button class="adj-btn" onclick="adjustBet('coinflip',-5)">−5</button>
+          <div class="bet-val">BET: <span id="cf-bet">50</span></div>
+          <button class="adj-btn" onclick="adjustBet('coinflip',5)">+5</button>
+          <button class="adj-btn" onclick="adjustBet('coinflip',25)">+25</button>
+        </div>
+      </div>
+
+      <button class="play-btn" id="cf-play" onclick="playCoinFlip()">FLIP!</button>
+    </div>
+
+    <!-- ── Slots ── -->
+    <div id="screen-slots" class="c-screen hidden">
+      <button class="back-btn" onclick="backToSelect()">← BACK</button>
+      <div class="c-title">SLOTS</div>
+
+      <div id="slots-machine">
+        <div class="reel-box">
+          <div class="reel"><div class="reel-face" id="rf0">🍒</div></div>
+          <div class="reel"><div class="reel-face" id="rf1">🔔</div></div>
+          <div class="reel"><div class="reel-face" id="rf2">⭐</div></div>
+        </div>
+      </div>
+
+      <div class="bet-box">
+        <div class="bet-row" id="bet-row-slots">
+          <button class="bet-chip" onclick="quickBet('slots',25)">25</button>
+          <button class="bet-chip" onclick="quickBet('slots',50)">50</button>
+          <button class="bet-chip" onclick="quickBet('slots',100)">100</button>
+          <button class="bet-chip" onclick="quickBet('slots',200)">200</button>
+          <button class="bet-chip allin" onclick="allIn('slots')">ALL IN</button>
+        </div>
+        <div class="bet-adj-row">
+          <button class="adj-btn" onclick="adjustBet('slots',-25)">−25</button>
+          <button class="adj-btn" onclick="adjustBet('slots',-5)">−5</button>
+          <div class="bet-val">BET: <span id="sl-bet">50</span></div>
+          <button class="adj-btn" onclick="adjustBet('slots',5)">+5</button>
+          <button class="adj-btn" onclick="adjustBet('slots',25)">+25</button>
+        </div>
+      </div>
+
+      <button class="play-btn" id="sl-play" onclick="playSlots()">SPIN!</button>
+    </div>
+
+    <!-- ── Wheel ── -->
+    <div id="screen-wheel" class="c-screen hidden">
+      <button class="back-btn" onclick="backToSelect()">← BACK</button>
+      <div class="c-title">WHEEL OF FORTUNE</div>
+
+      <div id="wheel-wrap">
+        <div id="wheel-pointer">▼</div>
+        <canvas id="wheel-canvas" width="300" height="300"></canvas>
+      </div>
+
+      <div class="bet-box">
+        <div class="bet-row" id="bet-row-wheel">
+          <button class="bet-chip" onclick="quickBet('wheel',25)">25</button>
+          <button class="bet-chip" onclick="quickBet('wheel',50)">50</button>
+          <button class="bet-chip" onclick="quickBet('wheel',100)">100</button>
+          <button class="bet-chip" onclick="quickBet('wheel',200)">200</button>
+          <button class="bet-chip allin" onclick="allIn('wheel')">ALL IN</button>
+        </div>
+        <div class="bet-adj-row">
+          <button class="adj-btn" onclick="adjustBet('wheel',-25)">−25</button>
+          <button class="adj-btn" onclick="adjustBet('wheel',-5)">−5</button>
+          <div class="bet-val">BET: <span id="wh-bet">50</span></div>
+          <button class="adj-btn" onclick="adjustBet('wheel',5)">+5</button>
+          <button class="adj-btn" onclick="adjustBet('wheel',25)">+25</button>
+        </div>
+      </div>
+
+      <button class="play-btn" id="wh-play" onclick="playWheel()">SPIN!</button>
+    </div>
+
+    <!-- ── Result overlay ── -->
+    <div id="result-overlay" class="hidden">
+      <div id="result-card">
+        <div id="res-emoji"></div>
+        <div id="res-title"></div>
+        <div id="res-sub"></div>
+
+        <div id="bank-trip">
+          <div id="bank-title">🏦 BANK TRIP</div>
+          <div id="bank-action-label"></div>
+          <div id="bank-chips-list"></div>
+        </div>
+
+        <div id="res-balance"></div>
+        <button class="play-btn" onclick="closeResult()">PLAY AGAIN</button>
+      </div>
+    </div>
+
+  </div><!-- /casino-ui -->
+</div><!-- /casino-screen -->
+
+<!-- ═══════════════════════ LEADERBOARD OVERLAY ══════════════════ -->
+<div id="leaderboard-overlay" class="hidden">
+  <div id="lb-container">
+    <div class="c-title" style="margin-bottom:6px">🏆 LEADERBOARD</div>
+    <div id="lb-footer"><span id="lb-code-label"></span></div>
+    <div id="lb-content"></div>
+    <div id="lb-input-row" class="hidden">
+      <span style="color:var(--gold);font-size:20px;flex-shrink:0;margin-right:10px">▶</span>
+      <input id="lb-code-input" type="text" autocomplete="off" autocapitalize="characters"
+             spellcheck="false" placeholder="SESSION CODE…" maxlength="8">
+    </div>
+    <button id="lb-close" onclick="closeLeaderboard()">CLOSE</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LOGOUT MODAL ══════════════════════ -->
+<div id="logout-modal" class="hidden">
+  <div id="logout-card">
+    <div id="logout-icon">👋</div>
+    <div id="logout-title">LEAVE TABLE?</div>
+    <div id="logout-sub">Your chips will be cashed out at the bank.</div>
+    <div id="logout-btns">
+      <button class="logout-confirm-btn" onclick="confirmLogout()">LEAVE</button>
+      <button class="logout-cancel-btn" onclick="cancelLogout()">STAY</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
